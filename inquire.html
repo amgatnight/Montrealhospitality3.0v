@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Inquiries | Montreal Hospitality</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'mh-navy': '#0B0F19',
+                        'mh-gold': '#C5A059',
+                        'mh-gold-light': '#D6B88A',
+                        'mh-dark': '#05070A',
+                        'mh-gray': '#1A1D24',
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+
+        .tao-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .tao-subheading {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0B0F19;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Nav */
+        .nav-scrolled {
+            background-color: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            padding-top: 1.2rem !important;
+            padding-bottom: 1.2rem !important;
+            border-bottom: 1px solid rgba(197, 160, 89, 0.1);
+        }
+
+        .link-hover {
+            position: relative;
+        }
+        .link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 0;
+            background-color: #C5A059;
+            transition: width 0.3s ease;
+        }
+        .link-hover:hover::after {
+            width: 100%;
+        }
+
+        .btn-hover {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-hover:hover::before {
+            left: 100%;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-input {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 16px 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 15px;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #C5A059;
+            box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.1);
+        }
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.4);
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #C5A059;
+        }
+
+        .custom-select {
+            position: relative;
+        }
+        .custom-select select {
+            appearance: none;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 16px 40px 16px 20px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .custom-select select:focus {
+            outline: none;
+            border-color: #C5A059;
+        }
+        .custom-select::after {
+            content: '107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #C5A059;
+            pointer-events: none;
+        }
+        .custom-select select option {
+            background: #0B0F19;
+            color: white;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        .checkbox-item:hover {
+            border-color: rgba(197, 160, 89, 0.4);
+            background: rgba(197, 160, 89, 0.05);
+        }
+        .checkbox-item input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .checkbox-item input[type="checkbox"]:checked {
+            background: #C5A059;
+            border-color: #C5A059;
+        }
+        .checkbox-item input[type="checkbox"]:checked::after {
+            content: '00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0B0F19;
+            font-size: 12px;
+        }
+        .checkbox-item label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .radio-item input[type="radio"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .radio-item input[type="radio"]:checked {
+            border-color: #C5A059;
+        }
+        .radio-item input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #C5A059;
+            border-radius: 50%;
+        }
+        .radio-item label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+        }
+
+        .conditional-section {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            border-left: 2px solid transparent;
+        }
+        .conditional-section.active {
+            max-height: 2000px;
+            opacity: 1;
+            border-left: 2px solid #C5A059;
+            padding-left: 24px;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .success-message {
+            display: none;
+            background: rgba(197, 160, 89, 0.1);
+            border: 1px solid #C5A059;
+            padding: 40px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .success-message.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .event-type-card {
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .event-type-card:hover {
+            border-color: rgba(197, 160, 89, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .event-type-card.selected {
+            border-color: #C5A059;
+            background: rgba(197, 160, 89, 0.1);
+        }
+        .event-type-card i {
+            font-size: 32px;
+            color: #C5A059;
+            margin-bottom: 12px;
+            display: block;
+        }
+    </style>
+<base target="_self">
+</head>
+<body class="antialiased selection:bg-mh-gold selection:text-mh-navy">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-24 mb-6 animate-pulse object-contain mx-auto">
+            <div class="w-32 h-[1px] bg-mh-gray mx-auto overflow-hidden">
+                <div class="w-full h-full bg-mh-gold" style="animation: shimmer 1.5s infinite;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-8 px-8 lg:px-16 flex justify-between items-center text-white uppercase text-[11px] tracking-[0.2em] font-medium bg-mh-navy/90 backdrop-blur-md border-b border-white/10">
+        <button id="mobile-menu-btn" class="lg:hidden text-mh-gold z-50 hover:rotate-90 transition-transform duration-300">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <a href="index.html" target="_self" class="absolute left-1/2 transform -translate-x-1/2 lg:static lg:transform-none z-50 group">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                 alt="Montreal Hospitality" 
+                 class="h-12 object-contain">
+        </a>
+
+        <div class="hidden lg:flex items-center gap-12">
+            <a href="venues.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Venues</a>
+            <a href="sports.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Sports</a>
+            <a href="service.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Service</a>
+            <a href="sports.html" target="_self" class="link-hover text-mh-gold transition-colors">Events</a>
+            <a href="contact.html" target="_self" class="link-hover hover:text-mh-gold transition-colors">Contact</a>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-8">
+            <a href="#" class="hover:text-mh-gold transition-colors hover:scale-110 transform duration-300"><i class="fa-brands fa-instagram text-lg"></i></a>
+            <a href="contact.html" target="_self" class="btn-hover border border-white/30 px-6 py-2 hover:border-mh-gold hover:text-mh-gold transition-all">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-mh-navy z-40 transform -translate-x-full transition-transform duration-500 flex flex-col justify-center items-center gap-8 lg:hidden">
+        <a href="venues.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link">Venues</a>
+        <a href="sports.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link">Sports</a>
+        <a href="service.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link">Service</a>
+        <a href="sports.html" target="_self" class="text-2xl font-serif text-mh-gold mobile-link">Event Inquiries</a>
+        <a href="contact.html" target="_self" class="text-2xl font-serif text-white hover:text-mh-gold mobile-link">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-[50vh] w-full overflow-hidden flex items-center justify-center">
+        <div class="absolute inset-0 z-0">
+            <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1771190527/482128549_1011117471073272_8446155792814615398_n_u7lwxd.jpg" 
+                 class="w-full h-full object-cover" 
+                 alt="Event Inquiries"
+                 style="object-position: center; filter: brightness(0.4);">
+            <div class="absolute inset-0 bg-gradient-to-b from-mh-navy/80 via-mh-navy/60 to-mh-navy"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto pt-20">
+            <span class="tao-subheading text-mh-gold text-[11px] block mb-4 reveal">Plan Your Perfect Event</span>
+            <h1 class="text-5xl md:text-6xl lg:text-7xl tao-heading text-white mb-6 leading-[0.95] reveal">
+                Event Inquiries
+            </h1>
+            <p class="text-gray-300 max-w-2xl mx-auto font-light text-lg reveal">
+                Tell us about your event and our team will create a customized proposal tailored to your vision.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="bg-mh-dark">
+
+        <!-- Progress Steps -->
+        <section class="py-12 border-b border-white/10 bg-mh-navy/50">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="flex justify-between items-center reveal">
+                    <div class="progress-step active" id="step1-indicator">
+                        <div class="step-number">1</div>
+                        <span class="text-sm hidden md:block">Event Type</span>
+                    </div>
+                    <div class="flex-1 h-[1px] bg-white/20 mx-4"></div>
+                    <div class="progress-step" id="step2-indicator">
+                        <div class="step-number">2</div>
+                        <span class="text-sm hidden md:block">Event Details</span>
+                    </div>
+                    <div class="flex-1 h-[1px] bg-white/20 mx-4"></div>
+                    <div class="progress-step" id="step3-indicator">
+                        <div class="step-number">3</div>
+                        <span class="text-sm hidden md:block">Contact Info</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Inquiry Form -->
+        <section class="py-20">
+            <div class="max-w-5xl mx-auto px-6">
+
+                <form id="eventInquiryForm" onsubmit="handleEventSubmit(event)">
+
+                    <!-- STEP 1: Event Type Selection -->
+                    <div id="step1" class="reveal">
+                        <div class="text-center mb-12">
+                            <span class="tao-subheading text-mh-gold text-[11px] block mb-4">Step 1</span>
+                            <h2 class="text-3xl md:text-4xl tao-heading text-white mb-4">What Type of Event Are You Planning?</h2>
+                            <p class="text-gray-400">Select the category that best describes your event</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <!-- Social Events -->
+                            <div class="event-type-card" onclick="selectEventType('social', this)">
+                                <i class="fa-solid fa-champagne-glasses"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Social Events</h3>
+                                <p class="text-gray-400 text-xs">Birthdays, Anniversaries, Celebrations</p>
+                            </div>
+
+                            <!-- Corporate -->
+                            <div class="event-type-card" onclick="selectEventType('corporate', this)">
+                                <i class="fa-solid fa-briefcase"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Corporate</h3>
+                                <p class="text-gray-400 text-xs">Meetings, Conferences, Product Launches</p>
+                            </div>
+
+                            <!-- Wedding -->
+                            <div class="event-type-card" onclick="selectEventType('wedding', this)">
+                                <i class="fa-solid fa-rings-wedding"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Wedding</h3>
+                                <p class="text-gray-400 text-xs">Ceremonies, Receptions, Rehearsals</p>
+                            </div>
+
+                            <!-- Milestone -->
+                            <div class="event-type-card" onclick="selectEventType('milestone', this)">
+                                <i class="fa-solid fa-cake-candles"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Milestones</h3>
+                                <p class="text-gray-400 text-xs">Graduations, Retirements, Reunions</p>
+                            </div>
+
+                            <!-- Non-Profit -->
+                            <div class="event-type-card" onclick="selectEventType('nonprofit', this)">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Non-Profit</h3>
+                                <p class="text-gray-400 text-xs">Fundraisers, Galas, Charity Events</p>
+                            </div>
+
+                            <!-- Holiday -->
+                            <div class="event-type-card" onclick="selectEventType('holiday', this)">
+                                <i class="fa-solid fa-snowflake"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Holiday</h3>
+                                <p class="text-gray-400 text-xs">Seasonal Parties, Year-End Events</p>
+                            </div>
+
+                            <!-- Private Dining -->
+                            <div class="event-type-card" onclick="selectEventType('dining', this)">
+                                <i class="fa-solid fa-utensils"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Private Dining</h3>
+                                <p class="text-gray-400 text-xs">Intimate Dinners, Wine Tastings</p>
+                            </div>
+
+                            <!-- Other -->
+                            <div class="event-type-card" onclick="selectEventType('other', this)">
+                                <i class="fa-solid fa-star"></i>
+                                <h3 class="text-white font-serif text-lg mb-2">Other</h3>
+                                <p class="text-gray-400 text-xs">Custom Events, Unique Concepts</p>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="selectedEventType" name="eventCategory" required>
+
+                        <div class="text-center">
+                            <button type="button" onclick="goToStep(2)" id="step1-btn" class="btn-hover bg-mh-gold text-mh-navy px-12 py-4 text-xs tracking-[0.25em] uppercase font-semibold hover:bg-white transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                Continue to Details
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Event Details -->
+                    <div id="step2" class="hidden reveal">
+                        <div class="text-center mb-12">
+                            <span class="tao-subheading text-mh-gold text-[11px] block mb-4">Step 2</span>
+                            <h2 class="text-3xl md:text-4xl tao-heading text-white mb-4">Tell Us About Your Event</h2>
+                            <p class="text-gray-400">Help us understand your vision and requirements</p>
+                        </div>
+
+                        <div class="bg-mh-gray/30 border border-white/10 p-8 md:p-12">
+
+                            <!-- Event Name & Date -->
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="form-label" for="eventName">Event Name *</label>
+                                    <input type="text" id="eventName" name="eventName" class="form-input" placeholder="e.g., Johnson Wedding, Annual Gala 2024" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="eventDate">Preferred Date *</label>
+                                    <input type="date" id="eventDate" name="eventDate" class="form-input" required>
+                                </div>
+                            </div>
+
+                            <!-- Flexibility -->
+                            <div class="mb-6">
+                                <label class="form-label">Date Flexibility</label>
+                                <div class="radio-group">
+                                    <div class="radio-item">
+                                        <input type="radio" id="fixed" name="dateFlexibility" value="fixed" checked>
+                                        <label for="fixed">Fixed Date</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="flexible" name="dateFlexibility" value="flexible">
+                                        <label for="flexible">± 1 Week Flexible</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="very-flexible" name="dateFlexibility" value="very-flexible">
+                                        <label for="very-flexible">Very Flexible</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Guest Count -->
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="form-label" for="guestCount">Expected Guest Count *</label>
+                                    <div class="custom-select">
+                                        <select id="guestCount" name="guestCount" required>
+                                            <option value="">Select range</option>
+                                            <option value="10-25">10-25 guests</option>
+                                            <option value="25-50">25-50 guests</option>
+                                            <option value="50-100">50-100 guests</option>
+                                            <option value="100-200">100-200 guests</option>
+                                            <option value="200-300">200-300 guests</option>
+                                            <option value="300+">300+ guests</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="budgetRange">Estimated Budget *</label>
+                                    <div class="custom-select">
+                                        <select id="budgetRange" name="budgetRange" required>
+                                            <option value="">Select budget</option>
+                                            <option value="5000-10000">$5,000 - $10,000</option>
+                                            <option value="10000-25000">$10,000 - $25,000</option>
+                                            <option value="25000-50000">$25,000 - $50,000</option>
+                                            <option value="50000-100000">$50,000 - $100,000</option>
+                                            <option value="100000+">$100,000+</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Venue Preference -->
+                            <div class="mb-6">
+                                <label class="form-label">Preferred Venue *</label>
+                                <div class="custom-select">
+                                    <select id="venuePreference" name="venuePreference" required>
+                                        <option value="">Select venue</option>
+                                        <option value="time-groupe">Time Groupe</option>
+                                        <option value="yoko-luna">Yoko Luna</option>
+                                        <option value="hang-bar">Hang Bar</option>
+                                        <option value="bordelle">Bord'elle</option>
+                                        <option value="212-montreal">212 Montreal</option>
+                                        <option value="jardin-azul">Jardin Azul</option>
+                                        <option value="multiple">Multiple Venues</option>
+                                        <option value="undecided">Undecided - Need Recommendations</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Services Required -->
+                            <div class="mb-6">
+                                <label class="form-label">Services Required</label>
+                                <div class="grid md:grid-cols-2 gap-3">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="venue-only" name="services" value="venue-only">
+                                        <label for="venue-only">Venue Space Only</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="catering" name="services" value="catering">
+                                        <label for="catering">Catering & Dining</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="bar-service" name="services" value="bar-service">
+                                        <label for="bar-service">Bar & Beverage Service</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="av-equipment" name="services" value="av-equipment">
+                                        <label for="av-equipment">Audio/Visual Equipment</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="decor" name="services" value="decor">
+                                        <label for="decor">Decor & Floral Design</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="entertainment" name="services" value="entertainment">
+                                        <label for="entertainment">DJ / Entertainment</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="photography" name="services" value="photography">
+                                        <label for="photography">Photography / Videography</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="security" name="services" value="security">
+                                        <label for="security">Security Services</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="transportation" name="services" value="transportation">
+                                        <label for="transportation">Transportation / Valet</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="accommodations" name="services" value="accommodations">
+                                        <label for="accommodations">Guest Accommodations</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Event Description -->
+                            <div class="mb-6">
+                                <label class="form-label" for="eventDescription">Tell Us About Your Event *</label>
+                                <textarea id="eventDescription" name="eventDescription" rows="5" class="form-input resize-none" placeholder="Describe your vision, theme, special requirements, dietary restrictions, or any other details that will help us create the perfect event for you..." required></textarea>
+                            </div>
+
+                            <!-- Conditional Fields Container -->
+                            <div id="conditional-container"></div>
+
+                        </div>
+
+                        <div class="flex justify-between mt-8">
+                            <button type="button" onclick="goToStep(1)" class="btn-hover border border-white/30 text-white px-8 py-4 text-xs tracking-[0.25em] uppercase hover:border-mh-gold hover:text-mh-gold transition-all duration-300">
+                                Back
+                            </button>
+                            <button type="button" onclick="goToStep(3)" class="btn-hover bg-mh-gold text-mh-navy px-12 py-4 text-xs tracking-[0.25em] uppercase font-semibold hover:bg-white transition-all duration-300">
+                                Continue to Contact Info
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: Contact Information -->
+                    <div id="step3" class="hidden reveal">
+                        <div class="text-center mb-12">
+                            <span class="tao-subheading text-mh-gold text-[11px] block mb-4">Step 3</span>
+                            <h2 class="text-3xl md:text-4xl tao-heading text-white mb-4">Your Contact Information</h2>
+                            <p class="text-gray-400">How should we reach you with your customized proposal?</p>
+                        </div>
+
+                        <div class="bg-mh-gray/30 border border-white/10 p-8 md:p-12">
+
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="form-label" for="contactFirstName">First Name *</label>
+                                    <input type="text" id="contactFirstName" name="contactFirstName" class="form-input" placeholder="John" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="contactLastName">Last Name *</label>
+                                    <input type="text" id="contactLastName" name="contactLastName" class="form-input" placeholder="Doe" required>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="form-label" for="contactEmail">Email Address *</label>
+                                    <input type="email" id="contactEmail" name="contactEmail" class="form-input" placeholder="john@example.com" required>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="contactPhone">Phone Number *</label>
+                                    <input type="tel" id="contactPhone" name="contactPhone" class="form-input" placeholder="(514) 000-0000" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="form-label" for="contactRole">Your Role in This Event</label>
+                                <div class="custom-select">
+                                    <select id="contactRole" name="contactRole">
+                                        <option value="">Select your role</option>
+                                        <option value="host">Host/Hostess</option>
+                                        <option value="planner">Event Planner</option>
+                                        <option value="assistant">Executive Assistant</option>
+                                        <option value="family">Family Member</option>
+                                        <option value="friend">Friend</option>
+                                        <option value="bride">Bride</option>
+                                        <option value="groom">Groom/Partner</option>
+                                        <option value="corporate">Corporate Representative</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="form-label">Preferred Contact Method *</label>
+                                <div class="radio-group">
+                                    <div class="radio-item">
+                                        <input type="radio" id="pref-email" name="preferredContact" value="email" checked>
+                                        <label for="pref-email">Email</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="pref-phone" name="preferredContact" value="phone">
+                                        <label for="pref-phone">Phone</label>
+                                    </div>
+                                    <div class="radio-item">
+                                        <input type="radio" id="pref-text" name="preferredContact" value="text">
+                                        <label for="pref-text">Text Message</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <label class="form-label">Best Time to Reach You</label>
+                                <div class="grid md:grid-cols-3 gap-3">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="contactTime" value="morning">
+                                        <label>Morning (9AM - 12PM)</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="contactTime" value="afternoon">
+                                        <label>Afternoon (12PM - 5PM)</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" name="contactTime" value="evening">
+                                        <label>Evening (5PM - 8PM)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <label class="form-label" for="howDidYouHear">How Did You Hear About Us?</label>
+                                <div class="custom-select">
+                                    <select id="howDidYouHear" name="howDidYouHear">
+                                        <option value="">Select option</option>
+                                        <option value="google">Google Search</option>
+                                        <option value="social">Social Media</option>
+                                        <option value="referral">Friend/Family Referral</option>
+                                        <option value="venue">Visited Venue Before</option>
+                                        <option value="event">Attended Event Here</option>
+                                        <option value="planner">Event Planner Recommendation</option>
+                                        <option value="wedding-show">Wedding Show</option>
+                                        <option value="magazine">Magazine/Article</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-8 p-6 bg-mh-navy/50 border border-white/10">
+                                <label class="flex items-start gap-3 cursor-pointer">
+                                    <input type="checkbox" id="newsletter" name="newsletter" class="mt-1 accent-mh-gold">
+                                    <span class="text-sm text-gray-400">Sign me up for exclusive event planning tips, venue updates, and special offers from Montreal Hospitality.</span>
+                                </label>
+                            </div>
+
+                        </div>
+
+                        <div class="flex justify-between mt-8">
+                            <button type="button" onclick="goToStep(2)" class="btn-hover border border-white/30 text-white px-8 py-4 text-xs tracking-[0.25em] uppercase hover:border-mh-gold hover:text-mh-gold transition-all duration-300">
+                                Back
+                            </button>
+                            <button type="submit" class="btn-hover bg-mh-gold text-mh-navy px-12 py-4 text-xs tracking-[0.25em] uppercase font-semibold hover:bg-white transition-all duration-300">
+                                Submit Inquiry
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="success-message">
+                    <i class="fa-solid fa-check-circle text-mh-gold text-5xl mb-6"></i>
+                    <h3 class="text-white font-serif text-3xl mb-4">Inquiry Submitted!</h3>
+                    <p class="text-gray-400 mb-4 max-w-2xl mx-auto">Thank you for your interest in hosting your event with us. Our events team has received your inquiry and will begin preparing your customized proposal.</p>
+                    <div class="bg-mh-navy/50 p-6 inline-block mb-6">
+                        <p class="text-mh-gold text-sm uppercase tracking-wider mb-2">Your Reference Number</p>
+                        <p class="text-white text-2xl font-serif" id="inquiryReferenceId">MH-EVT-2024-XXXXX</p>
+                    </div>
+                    <div class="space-y-2 text-gray-400 text-sm mb-8">
+                        <p><i class="fa-solid fa-envelope text-mh-gold mr-2"></i> Confirmation email sent to <span id="confirmEmail">your@email.com</span></p>
+                        <p><i class="fa-solid fa-clock text-mh-gold mr-2"></i> Response within 24-48 hours</p>
+                    </div>
+                    <div class="flex gap-4 justify-center">
+                        <a href="index.html" target="_self" class="btn-hover bg-mh-gold text-mh-navy px-8 py-3 text-xs tracking-[0.2em] uppercase font-semibold hover:bg-white transition-all">
+                            Return Home
+                        </a>
+                        <button onclick="resetEventForm()" class="btn-hover border border-white/30 text-white px-8 py-3 text-xs tracking-[0.2em] uppercase hover:border-mh-gold hover:text-mh-gold transition-all">
+                            Submit Another
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white pt-24 pb-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-20">
+                <div>
+                    <img src="https://res.cloudinary.com/dg79ri9bl/image/upload/v1769636896/montrealhospitality_qrg2bg.png" 
+                         alt="Montreal Hospitality" 
+                         class="h-16 mb-8 object-contain">
+                    <p class="text-gray-500 text-sm leading-relaxed font-light">
+                        Creating unforgettable experiences in Montreal's most prestigious venues.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Plan an Event</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="sports.html" target="_self" class="hover:text-mh-gold transition-colors">Start Inquiry</a></li>
+                        <li><a href="venues.html" target="_self" class="hover:text-mh-gold transition-colors">Our Venues</a></li>
+                        <li><a href="contact.html" target="_self" class="hover:text-mh-gold transition-colors">Contact Team</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Contact</h4>
+                    <ul class="space-y-4 text-sm text-gray-500 font-light">
+                        <li><a href="mailto:info@montrealhospitality.com" class="hover:text-mh-gold transition-colors">info@montrealhospitality.com</a></li>
+                        <li><a href="tel:5143780154" class="hover:text-mh-gold transition-colors">514-378-0154</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="tao-subheading text-white text-[11px] mb-8 tracking-[0.2em]">Follow</h4>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors"><i class="fa-brands fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-500 hover:text-mh-gold transition-colors"><i class="fa-brands fa-tiktok text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-[10px] text-gray-600 uppercase tracking-widest">
+                <p>&copy; 2024 Montreal Hospitality Group</p>
+                <div class="flex gap-8 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentStep = 1;
+        let selectedEventType = '';
+
+        // Event type selection
+        function selectEventType(type, element) {
+            selectedEventType = type;
+            document.getElementById('selectedEventType').value = type;
+
+            // Remove selected from all cards
+            document.querySelectorAll('.event-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected to clicked card
+            element.classList.add('selected');
+
+            // Enable continue button
+            document.getElementById('step1-btn').disabled = false;
+        }
+
+        // Navigation between steps
+        function goToStep(step) {
+            // Validate current step
+            if (step === 2 && !selectedEventType) {
+                alert('Please select an event type');
+                return;
+            }
+
+            // Hide current step
+            document.getElementById('step' + currentStep).classList.add('hidden');
+
+            // Show new step
+            document.getElementById('step' + step).classList.remove('hidden');
+
+            // Update progress indicators
+            updateProgress(step);
+
+            // Load conditional fields if going to step 2
+            if (step === 2) {
+                loadConditionalFields();
+            }
+
+            currentStep = step;
+
+            // Scroll to top
+            document.querySelector('main').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Update progress bar
+        function updateProgress(step) {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById('step' + i + '-indicator');
+                if (i < step) {
+                    indicator.classList.remove('active');
+                    indicator.classList.add('completed');
+                    indicator.querySelector('.step-number').innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else if (i === step) {
+                    indicator.classList.add('active');
+                    indicator.classList.remove('completed');
+                    indicator.querySelector('.step-number').textContent = i;
+                } else {
+                    indicator.classList.remove('active', 'completed');
+                    indicator.querySelector('.step-number').textContent = i;
+                }
+            }
+        }
+
+        // Load conditional fields based on event type
+        function loadConditionalFields() {
+            const container = document.getElementById('conditional-container');
+            let html = '';
+
+            switch(selectedEventType) {
+                case 'social':
+                    html = getSocialFields();
+                    break;
+                case 'corporate':
+                    html = getCorporateFields();
+                    break;
+                case 'wedding':
+                    html = getWeddingFields();
+                    break;
+                case 'milestone':
+                    html = getMilestoneFields();
+                    break;
+                case 'nonprofit':
+                    html = getNonprofitFields();
+                    break;
+                case 'holiday':
+                    html = getHolidayFields();
+                    break;
+                case 'dining':
+                    html = getDiningFields();
+                    break;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Field templates for each event type
+        function getSocialFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Social Event Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Type of Celebration</label>
+                        <div class="custom-select">
+                            <select name="socialType" class="form-input">
+                                <option value="">Select type</option>
+                                <option value="birthday">Birthday Party</option>
+                                <option value="anniversary">Anniversary</option>
+                                <option value="engagement">Engagement Party</option>
+                                <option value="bachelor">Bachelor/Bachelorette</option>
+                                <option value="bridal">Bridal Shower</option>
+                                <option value="baby">Baby Shower</option>
+                                <option value="reunion">Family/Friend Reunion</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Guest of Honor Name</label>
+                        <input type="text" name="honoreeName" class="form-input" placeholder="Name of person being celebrated">
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Age/Milestone</label>
+                        <input type="text" name="milestone" class="form-input" placeholder="e.g., 30th Birthday, 50th Anniversary">
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCorporateFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Corporate Event Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" name="companyName" class="form-input" placeholder="Your company name" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Event Type</label>
+                        <div class="custom-select">
+                            <select name="corporateType" class="form-input">
+                                <option value="">Select type</option>
+                                <option value="meeting">Business Meeting</option>
+                                <option value="conference">Conference/Seminar</option>
+                                <option value="product-launch">Product Launch</option>
+                                <option value="team-building">Team Building</option>
+                                <option value="holiday-party">Corporate Holiday Party</option>
+                                <option value="networking">Networking Event</option>
+                                <option value="award-ceremony">Award Ceremony</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Setup Style Required</label>
+                        <div class="grid md:grid-cols-2 gap-3">
+                            <div class="checkbox-item"><input type="checkbox" name="setupStyle" value="theater"><label>Theater Style</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="setupStyle" value="banquet"><label>Banquet/Rounds</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="setupStyle" value="cocktail"><label>Cocktail/Standing</label></div>
+                            <div class="checkbox-item"><input type="checkbox" name="setupStyle" value="boardroom"><label>Boardroom</label></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getWeddingFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Wedding Details</h3>
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="form-label">Bride's Name</label>
+                            <input type="text" name="brideName" class="form-input" placeholder="Full name">
+                        </div>
+                        <div>
+                            <label class="form-label">Groom's/Partner's Name</label>
+                            <input type="text" name="groomName" class="form-input" placeholder="Full name">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Ceremony Required?</label>
+                        <div class="radio-group">
+                            <div class="radio-item"><input type="radio" name="ceremonyNeeded" value="yes"><label>Yes, at venue</label></div>
+                            <div class="radio-item"><input type="radio" name="ceremonyNeeded" value="offsite"><label>Ceremony off-site</label></div>
+                            <div class="radio-item"><input type="radio" name="ceremonyNeeded" value="no" checked><label>Reception only</label></div>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Wedding Party Size</label>
+                        <input type="number" name="weddingPartySize" class="form-input" placeholder="Number of bridesmaids/groomsmen">
+                    </div>
+                </div>
+            `;
+        }
+
+        function getMilestoneFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Milestone Event Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Type of Milestone</label>
+                        <div class="custom-select">
+                            <select name="milestoneType" class="form-input">
+                                <option value="">Select milestone</option>
+                                <option value="graduation">Graduation Party</option>
+                                <option value="retirement">Retirement</option>
+                                <option value="prom">Prom/Formal</option>
+                                <option value="reunion">Class/Family Reunion</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">School/Organization Name</label>
+                        <input type="text" name="organizationName" class="form-input" placeholder="Name of school or organization">
+                    </div>
+                </div>
+            `;
+        }
+
+        function getNonprofitFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Non-Profit Event Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Organization Name *</label>
+                        <input type="text" name="nonprofitName" class="form-input" placeholder="Organization name" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Registered Charity?</label>
+                        <div class="radio-group">
+                            <div class="radio-item"><input type="radio" name="charityStatus" value="yes"><label>Yes</label></div>
+                            <div class="radio-item"><input type="radio" name="charityStatus" value="no"><label>No</label></div>
+                            <div class="radio-item"><input type="radio" name="charityStatus" value="pending"><label>Pending</label></div>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="form-label">Event Type</label>
+                        <div class="custom-select">
+                            <select name="nonprofitEventType" class="form-input">
+                                <option value="">Select type</option>
+                                <option value="fundraiser">Fundraising Gala</option>
+                                <option value="auction">Charity Auction</option>
+                                <option value="dinner">Benefit Dinner</option>
+                                <option value="awareness">Awareness Event</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getHolidayFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Holiday Event Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Holiday/Occasion</label>
+                        <div class="custom-select">
+                            <select name="holidayType" class="form-input">
+                                <option value="">Select occasion</option>
+                                <option value="christmas">Christmas/Holiday Party</option>
+                                <option value="nye">New Year's Eve</option>
+                                <option value="halloween">Halloween</option>
+                                <option value="valentines">Valentine's Day</option>
+                                <option value="stpatricks">St. Patrick's Day</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getDiningFields() {
+            return `
+                <div class="conditional-section active">
+                    <h3 class="text-mh-gold font-serif text-xl mb-6">Private Dining Details</h3>
+                    <div class="mb-6">
+                        <label class="form-label">Dining Experience Type</label>
+                        <div class="custom-select">
+                            <select name="diningType" class="form-input">
+                                <option value="">Select type</option>
+                                <option value="intimate">Intimate Dinner (2-10 guests)</option>
+                                <option value="family">Family Style Gathering</option>
+                                <option value="business">Business Dinner</option>
+                                <option value="wine">Wine Pairing Dinner</option>
+                                <option value="tasting">Chef's Tasting Menu</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate reference number
+        function generateReferenceNumber() {
+            const timestamp = Date.now().toString(36).toUpperCase();
+            const random = Math.random().toString(36).substring(2, 5).toUpperCase();
+            return `MH-EVT-${new Date().getFullYear()}-${timestamp}${random}`;
+        }
+
+        // Handle form submission
+        function handleEventSubmit(e) {
+            e.preventDefault();
+
+            // Collect form data
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            // Get all checkbox values
+            const checkboxGroups = ['services', 'setupStyle', 'contactTime'];
+            checkboxGroups.forEach(group => {
+                const checkboxes = document.querySelectorAll(`input[name="${group}"]:checked`);
+                data[group] = Array.from(checkboxes).map(cb => cb.value);
+            });
+
+            // Generate reference
+            const refNumber = generateReferenceNumber();
+            document.getElementById('inquiryReferenceId').textContent = refNumber;
+            document.getElementById('confirmEmail').textContent = data.contactEmail;
+
+            console.log('Event inquiry submitted:', data);
+            console.log('Reference:', refNumber);
+
+            // Show success message
+            document.getElementById('eventInquiryForm').style.display = 'none';
+            document.querySelector('.progress-steps').style.display = 'none';
+            document.getElementById('successMessage').classList.add('active');
+
+            // Scroll to success
+            document.getElementById('successMessage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Reset form
+        function resetEventForm() {
+            document.getElementById('eventInquiryForm').reset();
+            document.getElementById('eventInquiryForm').style.display = 'block';
+            document.querySelector('.progress-steps').style.display = 'flex';
+            document.getElementById('successMessage').classList.remove('active');
+
+            // Reset steps
+            currentStep = 1;
+            selectedEventType = '';
+
+            document.querySelectorAll('.event-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+
+            document.getElementById('step1-btn').disabled = true;
+
+            updateProgress(1);
+
+            document.querySelector('main').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('-translate-x-full');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('-translate-x-full');
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+                }, 800);
+            }, 1200);
+        });
+
+        // Prevent scroll restoration
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+    </script>
+
+</body>
+</html>
